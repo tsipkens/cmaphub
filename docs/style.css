@@ -47,17 +47,31 @@ canvas { display: block; width: 100%; }
 .nav a:hover, .nav a.current { color: var(--ink); background: var(--hover); }
 
 /* day/night toggle, from autils */
-.dn { position: relative; flex: none; width: 3.6em; height: 2em; border: 0; border-radius: 1em; background: none; font-size: 15px; }
+.dn { --dn-edge: #DCE7E0; --dn-track: #F3F8F5; --dn-sun: #F5B700; --dn-cloud: #BDBDBD; --dn-moon: #F5F5F5; --dn-crater: #A8A8A8; position: relative; flex: none; width: 3.6em; height: 2em; border: 0; border-radius: 1em; background: none; font-size: 15px; }
 .dn::after { content: ""; position: absolute; inset: -8px 0; }
-.dn-track { position: absolute; inset: 0; border: .111em solid var(--line); border-radius: inherit; background: #F7F7F7; transition: background .35s, border-color .35s; }
-.dn-knob { position: absolute; top: .35em; left: .35em; width: 1.3em; height: 1.3em; border-radius: 50%; background: #7A7A7A; transition: transform .4s cubic-bezier(.3,.7,.2,1), background .35s; }
-.dn-cloud { position: absolute; right: .55em; bottom: .48em; width: 1em; height: .4em; border-radius: .22em; background: #BDBDBD; transition: opacity .3s, transform .4s; }
-.dn-cloud::before, .dn-cloud::after { content: ""; position: absolute; border-radius: 50%; background: #BDBDBD; bottom: .16em; }
+.dn[aria-checked="true"] { --dn-edge: #E8E8E8; --dn-track: #000000; }
+.dn-track { position: absolute; inset: 0; overflow: hidden; border: .111em solid var(--dn-edge); border-radius: inherit; background: var(--dn-track); transition: background .35s, border-color .35s; }
+.dn-knob { position: absolute; top: .35em; left: .35em; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--dn-sun); transition: transform .4s cubic-bezier(.3,.7,.2,1), background .35s; }
+.dn[aria-checked="true"] .dn-knob { transform: translateX(1.6em); background: var(--dn-moon); }
+.dn-knob i { position: absolute; border-radius: 50%; background: var(--dn-crater); opacity: 0; transition: opacity .3s .12s; }
+.dn-knob i:nth-child(1) { width: .3em; height: .3em; top: .17em; right: .19em; }
+.dn-knob i:nth-child(2) { width: .21em; height: .21em; bottom: .17em; right: .4em; }
+.dn-knob i:nth-child(3) { width: .14em; height: .14em; top: .58em; left: .2em; }
+.dn[aria-checked="true"] .dn-knob i { opacity: 1; }
+.dn-cloud { position: absolute; right: .55em; bottom: .48em; width: 1em; height: .4em; border-radius: .22em; background: var(--dn-cloud); transition: opacity .3s, transform .4s; }
+.dn-cloud::before, .dn-cloud::after { content: ""; position: absolute; border-radius: 50%; background: var(--dn-cloud); bottom: .16em; }
 .dn-cloud::before { width: .52em; height: .52em; left: .12em; }
 .dn-cloud::after { width: .38em; height: .38em; right: .1em; }
-.dn-stars { position: absolute; left: .5em; top: .5em; width: .13em; height: .13em; border-radius: 50%; background: #FFF; box-shadow: .45em .2em #FFF, .85em -.1em #FFF, .6em .75em #FFF, .05em .6em #FFF, 1.05em .45em #FFF; opacity: 0; transition: opacity .3s; }
-.dn[aria-checked="true"] .dn-track { background: #000; border-color: #E8E8E8; }
-.dn[aria-checked="true"] .dn-knob { transform: translateX(1.6em); background: #F5F5F5; box-shadow: inset -.25em .1em 0 -.05em #C9C9C9; }
+.dn-stars { position: absolute; inset: 0; pointer-events: none; }
+.dn-stars i { position: absolute; border-radius: 50%; background: #FFF; opacity: 0; transform: translateY(-.4em); transition: opacity .3s, transform .4s; }
+.dn-stars i:nth-child(1) { left: .42em; top: .5em; width: .11em; height: .11em; }
+.dn-stars i:nth-child(2) { left: .85em; top: .68em; width: .17em; height: .17em; }
+.dn-stars i:nth-child(3) { left: 1.25em; top: .38em; width: .11em; height: .11em; }
+.dn-stars i:nth-child(4) { left: 1em; top: 1.2em; width: .13em; height: .13em; }
+.dn-stars i:nth-child(5) { left: .5em; top: 1.08em; width: .15em; height: .15em; }
+.dn-stars i:nth-child(6) { left: 1.5em; top: .9em; width: .11em; height: .11em; }
+.dn[aria-checked="true"] .dn-stars i { opacity: 1; transform: none; }
+.dn[aria-checked="true"] .dn-stars i:nth-child(2n) { transition-delay: .1s; }
 .dn[aria-checked="true"] .dn-cloud { opacity: 0; transform: translateY(.8em); }
 .dn[aria-checked="true"] .dn-stars { opacity: 1; }
 
