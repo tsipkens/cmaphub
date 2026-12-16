@@ -47,8 +47,8 @@ def main():
     maps.sort(key=lambda m: (KINDS.index(m["kind"]), m["name"].lower()))
 
     versions = {p: metadata.version(p) for p in cm._PREFIXES}
-    sources = {key: {"title": title, "by": people, "licence": licence, "url": link, "cite": cite}
-               for key, (title, people, licence, _, link, cite) in credits.SOURCES.items()}
+    sources = {key: {"title": title, "by": people, "url": link, "cite": cite}
+               for key, (title, people, _, _, link, cite) in credits.SOURCES.items()}
     rows = ",\n".join(json.dumps(m, separators=(",", ":")) for m in maps)
     source = json.dumps((HERE / "colormaps.py").read_text()).replace("</", "<\\/")
     (HERE / "docs" / "data.js").write_text(

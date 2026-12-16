@@ -215,11 +215,11 @@ function inspect() {
   $('credit').replaceChildren(...credit(m.src));
   readout(null);
 }
-// "By <people>, <licence>. Cite <paper>", with links
+// "Colours: <source> by <people>. Cite <paper>", with links
 const link = (text, href) => { const a = document.createElement('a'); a.textContent = text; a.href = href; return a; };
 function credit(key) {
   const c = CREDITS[key];
-  return ['Colours: ', link(c.title, c.url), ` by ${c.by}. Licence: ${c.licence}.`, ...(c.cite ? [' Cite ', link(...c.cite), '.'] : [])];
+  return ['Colours: ', link(c.title, c.url), ` by ${c.by}.`, ...(c.cite ? [' Cite ', link(...c.cite), '.'] : [])];
 }
 function readout(x) {
   const t = getMap(st.sel, st.lo, st.hi, st.rev), n = t.length / 3;
@@ -343,28 +343,7 @@ document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () 
   if (KINDS[k] && !st.kinds.has(k)) { st.kinds.add(k); layout(); }
 }));
 
-// ---------- credits
-for (const [key, c] of Object.entries(CREDITS)) {
-  const d = document.createElement('div'), h = document.createElement('h3'), by = document.createElement('p'), li = document.createElement('p');
-  d.className = 'panel'; h.append(link(c.title, c.url)); by.textContent = c.by; li.textContent = c.licence;
-  d.append(h, by, li);
-  if (c.cite) { const p = document.createElement('p'); p.append('Cite ', link(...c.cite)); d.append(p); }
-  $(PKGS.includes(key) ? 'packages' : 'origins').append(d);
-}
-
-// Show the licence texts in place; opened straight from disk, fetch fails and the link is followed.
-$('full').onclick = async e => {
-  e.preventDefault();
-  const box = $('fullText');
-  if (!box.textContent) {
-    try { const r = await fetch('licences.txt'); if (!r.ok) throw 0; box.textContent = await r.text(); }
-    catch { location.href = 'licences.txt'; return; }
-  }
-  box.hidden = !box.hidden;
-};
-
 // ---------- start
-$('vers').textContent = 'Colours from ' + PKGS.map(p => `${p} ${VERSIONS[p]}`).join(', ');
 const route = () => { const m = byId.get(location.hash.slice(1)); if (m && m !== st.sel) { st.kinds.add(m.kind); st.pkgs.add(m.pkg); layout(); drawWall(); select(m, false); } };
 addEventListener('hashchange', route);
 st.sel.el.classList.add('sel');
