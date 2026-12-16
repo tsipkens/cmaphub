@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "colormaps-hub"
+version = "0.1.0"
+description = "One place to get colormaps from matplotlib, seaborn, cmocean, cmasher, cmcrameri and colorcet"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy", "matplotlib>=3.5"]
+
+[project.optional-dependencies]
+all = ["seaborn", "cmocean", "cmasher", "cmcrameri", "colorcet", "rich"]
+
+[tool.setuptools]
+py-modules = ["colormaps"]

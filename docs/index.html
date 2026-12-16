@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scientific colormaps</title>
+<meta name="claude:search" content="Interactive gallery of Python colormaps from matplotlib, seaborn, cmocean, cmasher, cmcrameri and colorcet. Browse a grid, filter by type or package, trim the dark or light end, preview surfaces, line colours and colour-blind views, and copy matching Python code. Warm grey and emerald design with light and dark modes.">
+<meta name="description" content="Browse colormaps from six Python packages, trim them, and copy the code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap head">
+  <a class="brand" href="#top" aria-label="colormaps, back to top">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor"><rect x="2" y="3" width="4" height="22" rx="2"/><rect x="8.5" y="3" width="4" height="22" rx="2" opacity=".75"/><rect x="15" y="3" width="4" height="22" rx="2" opacity=".5"/><rect x="21.5" y="3" width="4" height="22" rx="2" opacity=".28"/></g></svg>
+    <span>colormaps</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#sequential">Sequential</a><a href="#diverging">Diverging</a><a href="#cyclic">Cyclic</a><a href="#qualitative">Qualitative</a><a href="#other">Other</a><a href="#python">Python</a>
+  </nav>
+  <button class="dn" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="dn-track"></span><span class="dn-stars"></span><span class="dn-cloud"></span><span class="dn-knob"></span></button>
+</div></header>
+
+<main class="wrap" id="top">
+  <section class="intro">
+    <h1>Scientific colormaps</h1>
+    <div class="wall">
+      <canvas id="wall" role="img" aria-label="Every sequential colormap as a thin vertical stripe, dark at the bottom and light at the top"></canvas>
+      <p class="hint" id="wallNote"></p>
+    </div>
+  </section>
+
+  <section class="panel filters" aria-label="Filter the colormaps">
+    <div class="fields">
+      <div class="field"><label for="q">Search</label><input id="q" type="search" placeholder="flare, matter, tempo, mako" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="field"><label for="sort">Sort by</label><select id="sort"><option value="hue">Hue</option><option value="name">Name</option><option value="range">Lightness range</option></select></div>
+      <div class="field"><label for="vision">Colour vision</label><select id="vision"><option value="">Full colour</option><option value="deutan">Deuteranopia</option><option value="protan">Protanopia</option><option value="tritan">Tritanopia</option><option value="grey">Greyscale</option></select></div>
+    </div>
+    <div class="groups">
+      <div role="group" aria-labelledby="kindsLab"><h3 class="hint" id="kindsLab">Type</h3><div class="row" id="kinds"></div></div>
+      <div role="group" aria-labelledby="pkgsLab"><h3 class="hint" id="pkgsLab">Package</h3><div class="row" id="pkgs"></div></div>
+      <div role="group" aria-labelledby="pinsLab"><h3 class="hint" id="pinsLab">Favourites</h3><div class="row" id="pins"></div></div>
+    </div>
+    <p class="hint" id="more" hidden><span id="moreText"></span> <button class="link" id="moreBtn" type="button">Show them</button></p>
+    <div class="adjust" role="group" aria-label="Adjust every colormap">
+      <div class="field"><label for="lo2"><span id="loLab2"></span><output id="loOut2" for="lo2"></output></label><input id="lo2" data-k="lo" type="range" min="0" max="0.5" step="0.01" value="0"></div>
+      <div class="field"><label for="hi2"><span id="hiLab2"></span><output id="hiOut2" for="hi2"></output></label><input id="hi2" data-k="hi" type="range" min="0.5" max="1" step="0.01" value="1"></div>
+      <button class="btn rev" type="button" aria-pressed="false">Reverse (_r)</button>
+      <button class="btn reset" type="button">Reset</button>
+    </div>
+  </section>
+
+  <div class="work">
+    <div id="sections"></div>
+
+    <aside class="insp panel" id="insp" aria-label="Selected colormap">
+      <header>
+        <div><h3 id="iName"></h3><p class="hint" id="iMeta"></p></div>
+        <button class="btn icon" id="iPin" type="button" aria-label="Pin this colormap" aria-pressed="false"><svg class="i star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg></button>
+        <button class="btn icon close" id="iClose" type="button" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div><canvas class="strip" id="strip" role="img" aria-label="Colour strip"></canvas><p class="hint read" id="read"></p></div>
+      <div>
+        <h4><span>Trim every colormap</span><button class="btn" id="untrim" type="button" style="height:28px;padding:0 10px">Reset</button></h4>
+        <div class="ctl">
+          <div class="field"><label for="lo"><span id="loLab">lo, dark end</span><output id="loOut" for="lo"></output></label><input id="lo" data-k="lo" type="range" min="0" max="0.5" step="0.01" value="0"></div>
+          <div class="field"><label for="hi"><span id="hiLab">hi, light end</span><output id="hiOut" for="hi"></output></label><input id="hi" data-k="hi" type="range" min="0.5" max="1" step="0.01" value="1"></div>
+          <div class="field wide"><label for="n"><span>Lines</span><output id="nOut" for="n"></output></label><input id="n" data-k="n" type="range" min="2" max="20" step="1" value="8"></div>
+        </div>
+      </div>
+      <div class="plots"><canvas id="surf" role="img" aria-label="Example surface drawn with the colormap"></canvas><canvas id="plot" role="img" aria-label="Example plot with line colours spanning the colormap"></canvas></div>
+      <div><h4><span>Line colours, tap to copy</span><button class="btn" id="copyHex" type="button" style="height:28px;padding:0 10px">Copy all</button></h4><div class="sw" id="sw"></div></div>
+      <div><h4><span>Lightness, L*</span><span id="lRange"></span></h4><canvas class="lstar" id="lstar" role="img" aria-label="Lightness along the colormap"></canvas></div>
+      <div><h4><span>Python</span><button class="btn" id="copyCode" type="button" style="height:28px;padding:0 10px">Copy</button></h4><pre id="code" tabindex="0"></pre></div>
+      <p class="hint" id="alias"></p>
+    </aside>
+  </div>
+
+  <section class="sec" id="python">
+    <h2>Use it in Python</h2>
+    <p>The grid is drawn from the same module you import, so the colours and the trimming match. Every sequential colormap runs dark to light, and <b>_r</b> reverses it. Some therefore run opposite to their own package.</p>
+    <div class="py">
+      <div class="panel"><h3>Get the module</h3><p class="hint">Save it as colormaps.py next to your script.</p><div><button class="btn" id="copySrc" type="button">Copy colormaps.py</button></div><h3>Get the colormap packages</h3><pre tabindex="0">pip install matplotlib seaborn cmocean \
+    cmasher cmcrameri colorcet rich</pre><p class="hint">Only matplotlib is required.</p></div>
+      <div class="panel"><h3>Colour a set of lines</h3><pre tabindex="0">import colormaps as cm
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots()
+cm.set_color_order(8, "cmo.thermal", hi=0.9, ax=ax)
+for i in range(8):
+    ax.plot(x, y[i])</pre><h3>List what is there</h3><pre tabindex="0">cm.available("sequential", "cmocean")
+cm.show(["viridis", "cmr.ember"])</pre><h3>See one in the terminal, with rich</h3><pre tabindex="0">from rich import print
+print(cm.get("cmo.thermal"))</pre></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><span id="vers"></span><a href="#top">Back to top</a></div></footer>
+
+<div class="scrim" id="scrim"></div>
+<p id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+
+<script src="data.js"></script>
+<script src="color.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
