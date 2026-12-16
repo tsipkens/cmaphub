@@ -1,0 +1,6 @@
+Turbo colormap
+Copyright 2019 Google LLC.
+SPDX-License-Identifier: Apache-2.0
+Author: Anton Mikhailov
+
+The licence text is in Apache-2.0.txt.

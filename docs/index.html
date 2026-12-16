@@ -19,7 +19,7 @@
     <span>colormaps</span>
   </a>
   <nav class="nav" aria-label="Sections">
-    <a href="#sequential">Sequential</a><a href="#diverging">Diverging</a><a href="#cyclic">Cyclic</a><a href="#qualitative">Qualitative</a><a href="#other">Other</a><a href="#python">Python</a>
+    <a href="#sequential">Sequential</a><a href="#diverging">Diverging</a><a href="#cyclic">Cyclic</a><a href="#qualitative">Qualitative</a><a href="#other">Other</a><a href="#python">Python</a><a href="#credits">Credits</a>
   </nav>
   <button class="dn" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><span class="dn-track"></span><span class="dn-stars"></span><span class="dn-cloud"></span><span class="dn-knob"></span></button>
 </div></header>
@@ -76,6 +76,7 @@
       <div><h4><span>Lightness, L*</span><span id="lRange"></span></h4><canvas class="lstar" id="lstar" role="img" aria-label="Lightness along the colormap"></canvas></div>
       <div><h4><span>Python</span><button class="btn" id="copyCode" type="button" style="height:28px;padding:0 10px">Copy</button></h4><pre id="code" tabindex="0"></pre></div>
       <p class="hint" id="alias"></p>
+      <p class="hint" id="credit"></p>
     </aside>
   </div>
 
@@ -95,6 +96,15 @@ for i in range(8):
 cm.show(["viridis", "cmr.ember"])</pre><h3>See one in the terminal, with rich</h3><pre tabindex="0">from rich import print
 print(cm.get("cmo.thermal"))</pre></div>
     </div>
+  </section>
+
+  <section class="sec" id="credits">
+    <h2>Credits and licences</h2>
+    <p>These colormaps are the work of the people below, shared under their own licences. Please cite the original when you publish with one. Here the colours are rounded to 8 bits, and sequential maps that run light to dark are reversed. The web app and Python module are by <a href="https://tsipkens.github.io/">Timothy A. Sipkens</a>, under GPL-3.0. <a id="full" href="licences.txt">Read the full notices and licences</a>.</p>
+    <pre id="fullText" tabindex="0" aria-label="Full notices and licences" hidden></pre>
+    <div class="credits" id="packages"></div>
+    <h3 class="sub">Included through matplotlib</h3>
+    <div class="credits" id="origins"></div>
   </section>
 </main>
 

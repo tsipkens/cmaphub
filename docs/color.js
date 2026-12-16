@@ -1,3 +1,4 @@
+// Copyright (C) 2026 Timothy A. Sipkens. SPDX-License-Identifier: GPL-3.0-only
 // The colour maths of colormaps.py, in JavaScript. Tables are Float arrays of r, g, b (0-255).
 const decode = b64 => Float64Array.from(atob(b64), c => c.charCodeAt(0));
 

@@ -41,4 +41,30 @@ to a repository and set Pages to serve from `/docs`.
 `docs/data.js` is generated from the module. After updating a colormap package or
 `colormaps.py`, run `python build_app.py`.
 
-The app's styling is adapted from [autils](https://github.com/tsipkens/autils) (GPL-3.0).
+## Credits and licences
+
+This project only gathers colormaps. The colormaps themselves are the work of:
+
+| Package | Authors | Licence | Cite |
+|---|---|---|---|
+| [matplotlib](https://matplotlib.org) | The Matplotlib Development Team | Matplotlib licence (PSF-based) | [Hunter (2007), Computing in Science & Engineering](https://doi.org/10.1109/MCSE.2007.55) |
+| [seaborn](https://seaborn.pydata.org) | Michael Waskom | BSD-3-Clause | [Waskom (2021), JOSS](https://doi.org/10.21105/joss.03021) |
+| [cmocean](https://matplotlib.org/cmocean/) | Kristen Thyng and co-authors | MIT | [Thyng et al. (2016), Oceanography](https://doi.org/10.5670/oceanog.2016.66) |
+| [CMasher](https://cmasher.readthedocs.io) | Ellert van der Velden | BSD-3-Clause | [van der Velden (2020), JOSS](https://doi.org/10.21105/joss.02004) |
+| [Scientific colour maps](https://www.fabiocrameri.ch/colourmaps/) | Fabio Crameri; Python package cmcrameri by Callum Rollo | MIT | [Crameri, Zenodo](https://doi.org/10.5281/zenodo.1243862) |
+| [colorcet](https://colorcet.holoviz.org) | Peter Kovesi (CET maps); the colorcet and HoloViz contributors | CC BY 4.0 | [Kovesi (2015), arXiv:1509.03700](https://arxiv.org/abs/1509.03700) |
+
+matplotlib also includes colormaps from ColorBrewer, the viridis authors, cividis,
+Turbo, Yorick and others, some under their own licences.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists every source and what was
+changed, and [`LICENSES/`](LICENSES) has the full texts. To add or correct a credit,
+edit `credits.py` and run `python build_app.py`.
+
+## Licence
+
+Copyright (C) 2026 Timothy A. Sipkens
+
+The code in this repository is under the GNU General Public License, version 3: see
+[LICENSE](LICENSE). It comes with no warranty. The colormaps are not covered by it;
+they keep the licences listed above. The web app's styling is adapted from
+[autils](https://github.com/tsipkens/autils), by the same author.

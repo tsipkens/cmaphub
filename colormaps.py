@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Timothy A. Sipkens
+# SPDX-License-Identifier: GPL-3.0-only
 """One place to get colormaps from matplotlib, seaborn, cmocean, cmasher,
 cmcrameri and colorcet.
 
@@ -23,6 +25,9 @@ does natively. Add "_r" for light -> dark. So "Blues" here is matplotlib's
 
 Only matplotlib (>= 3.5) is required; other packages are used if installed:
     pip install cmocean cmasher seaborn cmcrameri colorcet rich
+
+The colormaps are the work of those packages' authors, under their own licences.
+Please cite the original when you publish with one.
 """
 import difflib
 import importlib
