@@ -59,12 +59,3 @@ Turbo, Yorick and others, some under their own licences.
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists every source and what was
 changed, and [`LICENSES/`](LICENSES) has the full texts. To add or correct a credit,
 edit `credits.py` and run `python build_app.py`.
-
-## Licence
-
-Copyright (C) 2026 Timothy A. Sipkens
-
-The code in this repository is under the GNU General Public License, version 3: see
-[LICENSE](LICENSE). It comes with no warranty. The colormaps are not covered by it;
-they keep the licences listed above. The web app's styling is adapted from
-[autils](https://github.com/tsipkens/autils), by the same author.
