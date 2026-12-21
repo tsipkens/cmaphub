@@ -17,4 +17,4 @@ dependencies = ["numpy", "matplotlib>=3.5"]
 all = ["seaborn", "cmocean", "cmasher", "cmcrameri", "colorcet", "rich"]
 
 [tool.setuptools]
-py-modules = ["colormaps"]
+py-modules = ["colormaps", "colormaps_extra"]

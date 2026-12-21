@@ -33,6 +33,19 @@ pretty.install()                                      # or show them at the >>> 
 Every sequential colormap runs dark to light. Some therefore run opposite to
 their own package: `"Blues"` here is matplotlib's `"Blues_r"`.
 
+### Extra colormaps
+
+`colormaps_extra.py` holds a few colormaps that aren't from any package: a visible
+spectrum, cut by wavelength, and darker versions of Spectral. It is a separate
+module, so `colormaps.py` and the web app don't include them.
+
+```python
+import colormaps_extra as cmx
+
+cmx.visible(450, 650)     # visible spectrum, 450-650 nm
+cmx.get("spectral_d3_r")  # other names go to colormaps.get
+```
+
 ## Web app
 
 Open `docs/index.html` in a browser. To host it on GitHub Pages, push this folder
