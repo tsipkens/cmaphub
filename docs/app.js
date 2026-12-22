@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Timothy A. Sipkens. SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Timothy A. Sipkens. SPDX-License-Identifier: MIT
 {
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -168,6 +168,13 @@ function args() {
   if (st.sel.kind === 'qualitative') return '';
   return (st.lo > 0 ? `, lo=${+st.lo.toFixed(2)}` : '') + (st.hi < 1 ? `, hi=${+st.hi.toFixed(2)}` : '');
 }
+// Wavelength (nm) at position f, 0 to 1, of an untrimmed visible spectrum map.
+const nm = (m, f) => Math.round(m.nm[0] + f * (m.nm[1] - m.nm[0]));
+function code(m, name) {
+  if (!m.nm) return `cmap = cm.get("${name}"${args()})\ncm.set_color_order(${st.n}, "${name}"${args()})`;
+  const which = name === 'visible' ? '' : `, "${name}"`;
+  return `cmap = cm.spectrum(${nm(m, st.lo)}, ${nm(m, st.hi)}${which})\ncm.set_color_order(${st.n}, cmap)`;
+}
 function inspect() {
   const m = st.sel, seq = m.kind === 'sequential', qual = m.kind === 'qualitative';
   const name = m.name + (st.rev ? '_r' : '');
@@ -175,6 +182,7 @@ function inspect() {
   $('iMeta').textContent = `${m.pkg}, ${m.kind}` + (m.flip ? `. Flipped here: ${m.pkg} runs it light to dark.` : '');
   for (const el of document.querySelectorAll('input[data-k]')) el.value = st[el.dataset.k];
   for (const s of ['', '2']) { $('loOut' + s).textContent = st.lo.toFixed(2); $('hiOut' + s).textContent = st.hi.toFixed(2); }
+  if (m.nm) { $('loOut').textContent += `, ${nm(m, st.lo)} nm`; $('hiOut').textContent += `, ${nm(m, st.hi)} nm`; }
   $('nOut').textContent = st.n;
   $('loLab').textContent = seq ? 'lo, dark end' : 'lo, start'; $('hiLab').textContent = seq ? 'hi, light end' : 'hi, end';
   $('lo').disabled = $('hi').disabled = qual;
@@ -209,7 +217,7 @@ function inspect() {
     b.onclick = () => copy(x, null, x);
     return b;
   }));
-  $('code').textContent = `import colormaps as cm\n\ncmap = cm.get("${name}"${args()})\ncm.set_color_order(${st.n}, "${name}"${args()})`;
+  $('code').textContent = `import colormaps as cm\n\n${code(m, name)}`;
   $('alias').textContent = m.alias.length ? 'Also called ' + m.alias.join(', ') : '';
   $('alias').hidden = !m.alias.length;
   $('credit').replaceChildren(...credit(m.src));
@@ -223,9 +231,15 @@ function credit(key) {
 }
 function readout(x) {
   const t = getMap(st.sel, st.lo, st.hi, st.rev), n = t.length / 3;
-  if (x === null) { $('read').textContent = `${n} colours. Point to read, tap to copy.`; return null; }
-  const i = Math.max(0, Math.min(n - 1, Math.floor(x * n)));
-  $('read').textContent = `${hex(t, i)} at ${(i / (n - 1)).toFixed(2)}, L* ${Math.round(lstar(t, i))}`;
+  if (x === null) {
+    const ends = st.sel.nm ? `, ${nm(st.sel, st.rev ? st.hi : st.lo)} to ${nm(st.sel, st.rev ? st.lo : st.hi)} nm` : '';
+    $('read').textContent = `${n} colours${ends}. Point to read, tap to copy.`;
+    return null;
+  }
+  const i = Math.max(0, Math.min(n - 1, Math.floor(x * n))), f = i / (n - 1);
+  // Trimmed, then reversed, like getMap().
+  const lam = st.sel.nm ? `, ${nm(st.sel, st.lo + (st.rev ? 1 - f : f) * (st.hi - st.lo))} nm` : '';
+  $('read').textContent = `${hex(t, i)} at ${f.toFixed(2)}${lam}, L* ${Math.round(lstar(t, i))}`;
   return hex(t, i);
 }
 const at = (e, el) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
@@ -239,12 +253,24 @@ async function copy(text, btn, what = 'Code') {
   const msg = ok ? `${what} copied` : 'Copy was blocked';
   $('live').textContent = msg;
   if (btn) {
-    btn.dataset.t ??= btn.textContent; btn.textContent = ok ? 'Copied' : 'Blocked';
-    clearTimeout(btn.timer); btn.timer = setTimeout(() => btn.textContent = btn.dataset.t, 1500);
+    // Icon buttons show a tick or a cross; the others say so.
+    const icon = btn.classList.contains('copy');
+    btn.dataset.h ??= btn.innerHTML;
+    btn.innerHTML = icon ? svg(ok ? 'M5 12.5l4.5 4.5L19 7.5' : 'M6 6l12 12M18 6 6 18') : ok ? 'Copied' : 'Blocked';
+    clearTimeout(btn.timer); btn.timer = setTimeout(() => btn.innerHTML = btn.dataset.h, 1500);
   } else $('read').textContent = msg;
 }
 $('copyCode').onclick = e => copy($('code').textContent, e.currentTarget);
 $('copySrc').onclick = e => copy(SOURCE, e.currentTarget);
+// A copy button, two squares, in the corner of each example in the Python section.
+const svg = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+document.querySelectorAll('#python pre').forEach(pre => {
+  const box = document.createElement('div'), b = document.createElement('button');
+  box.className = 'code'; b.className = 'btn icon copy'; b.type = 'button'; b.setAttribute('aria-label', 'Copy code');
+  b.innerHTML = svg('M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1');
+  b.onclick = () => copy(pre.textContent, b);
+  pre.replaceWith(box); box.append(pre, b);
+});
 $('copyHex').onclick = e => { const c = lineColors(st.sel, st.n, st.lo, st.hi, st.rev); copy(JSON.stringify(Array.from({ length: st.n }, (_, i) => hex(c, i))), e.currentTarget, 'Colours'); };
 
 // ---------- selecting; on small screens the inspector is a bottom sheet

@@ -1,4 +1,4 @@
-/* Copyright (C) 2026 Timothy A. Sipkens. SPDX-License-Identifier: GPL-3.0-only
+/* Copyright (C) 2026 Timothy A. Sipkens. SPDX-License-Identifier: MIT
    Type, line weight and day/night switch adapted from autils
    (github.com/tsipkens/autils), by the same author. */
 :root {
@@ -164,6 +164,10 @@ pre { padding: 12px; overflow-x: auto; background: var(--surface); border: var(-
 .py { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
 .py .panel { display: grid; gap: 10px; align-content: start; }
 .py h3 { font-size: 16px; font-weight: 600; }
+.code { position: relative; }
+.code pre { padding-right: 48px; }
+.code .copy { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-color: transparent; background: transparent; color: var(--muted); }
+.code .copy:hover { background: var(--hover); color: var(--ink); }
 .foot { margin-top: 56px; border-top: var(--stroke) solid var(--line); color: var(--muted); font-size: 14px; font-weight: 300; }
 .foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: flex-end; padding-top: 18px; padding-bottom: 28px; }
 .foot a { color: var(--ink); font-weight: 500; }

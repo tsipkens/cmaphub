@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Timothy A. Sipkens
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
 """Regenerate the web app's data and the licence notices.
 
 Writes docs/data.js (from colormaps.py and credits.py), THIRD_PARTY_NOTICES.md and
@@ -43,10 +43,13 @@ def main():
             "src": credits.source_of(names[0], package),
             "flip": bool(kind == "sequential" and native[0] > native[-1]),
             "rgb": base64.b64encode(rgb).decode(),
+            # wavelengths (nm) at the ends, for the visible spectrum maps
+            **({"nm": list(cm._NM)} if names[0] in ("visible", "svisible") else {}),
         })
     maps.sort(key=lambda m: (KINDS.index(m["kind"]), m["name"].lower()))
 
     versions = {p: metadata.version(p) for p in cm._PREFIXES}
+    versions["this-repo"] = "this project"
     sources = {key: {"title": title, "by": people, "url": link, "cite": cite}
                for key, (title, people, _, _, link, cite) in credits.SOURCES.items()}
     rows = ",\n".join(json.dumps(m, separators=(",", ":")) for m in maps)
@@ -62,7 +65,7 @@ def main():
     notices = credits.notices()
     (HERE / "THIRD_PARTY_NOTICES.md").write_text(notices, encoding="utf-8")
     files = [HERE / "LICENSE", *sorted((HERE / "LICENSES").glob("*.txt"), key=lambda f: f.name.lower())]
-    texts = [notices] + [f"{'=' * 78}\n{'GPL-3.0 (this project)' if f.name == 'LICENSE' else f.name}\n{'=' * 78}\n\n{f.read_text(encoding='utf-8').strip()}\n"
+    texts = [notices] + [f"{'=' * 78}\n{'MIT (this project)' if f.name == 'LICENSE' else f.name}\n{'=' * 78}\n\n{f.read_text(encoding='utf-8').strip()}\n"
                          for f in files]
     (HERE / "docs" / "licences.txt").write_text("\n\n".join(texts), encoding="utf-8")
     print(f"{len(maps)} colormaps ({sum(1 + len(m['alias']) for m in maps)} names)")

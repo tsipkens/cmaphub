@@ -35,15 +35,15 @@ their own package: `"Blues"` here is matplotlib's `"Blues_r"`.
 
 ### Extra colormaps
 
-`colormaps_extra.py` holds a few colormaps that aren't from any package: a visible
-spectrum, cut by wavelength, and darker versions of Spectral. It is a separate
-module, so `colormaps.py` and the web app don't include them.
+A few colormaps aren't from any package. They are listed under the package
+`"this-repo"`: a visible spectrum (`visible`, 400-780 nm), Spectral placed at roughly
+the right wavelengths (`svisible`), and darker versions of Spectral (`spectral_d`,
+`spectral_d2`, `spectral_d3`).
 
 ```python
-import colormaps_extra as cmx
-
-cmx.visible(450, 650)     # visible spectrum, 450-650 nm
-cmx.get("spectral_d3_r")  # other names go to colormaps.get
+cm.spectrum(450, 650)              # visible spectrum, 450-650 nm
+cm.spectrum(450, 650, "svisible")  # the same from Spectral
+cm.get("spectral_d3_r")
 ```
 
 ## Web app
@@ -56,7 +56,8 @@ to a repository and set Pages to serve from `/docs`.
 
 ## Credits and licences
 
-This project only gathers colormaps. The colormaps themselves are the work of:
+Apart from the extra colormaps above, this project only gathers colormaps. The
+colormaps themselves are the work of:
 
 | Package | Authors | Licence | Cite |
 |---|---|---|---|
