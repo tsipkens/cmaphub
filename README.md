@@ -23,9 +23,11 @@ cm.set_color_order(8, "mako", hi=0.9, ax=ax) # 8 lines spanning the colormap
 cm.available("sequential", "cmocean")
 ```
 
-Every sequential colormap runs dark to light. Some therefore run opposite to
-their own package: `"Blues"` here is matplotlib's `"Blues_r"`. Names can have
-their package's prefix (`"cmo.thermal"`) or not (`"thermal"`).
+Every sequential colormap runs dark to light, and adding `"_r"` makes it light to
+dark. Some therefore run opposite to their own package. For example, `"Blues"` here is
+matplotlib's `"Blues_r"`, while `"Blues_r"` here is matplotlib's `"Blues"`. The `lo` and `hi` arguments always cut the dark and light ends, respectively, so
+`get("mako_r", lo=0.2)` is `get("mako", lo=0.2)` reversed. Names can have their
+package's prefix (`"cmo.thermal"`) or not (`"thermal"`).
 
 Each colormap package is imported the first time one of its colormaps is asked
 for, so `import cmaphub` is quick. Importing a package registers its colormaps with
