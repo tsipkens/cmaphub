@@ -1,4 +1,9 @@
-# cmaphub
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img alt="cmaphub" src="docs/logo-light.svg" height="36">
+  </picture>
+</h1>
 
 [![Sequential colormaps side by side, sorted by hue, dark at the bottom and light at the top](docs/cover.png)](https://tsipkens.github.io/cmaphub/)
 
