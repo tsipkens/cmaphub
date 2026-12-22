@@ -7,3 +7,5 @@ cmocean==4.0.3
 cmasher==1.9.4
 cmcrameri==2.0.2
 colorcet==3.2.1
+# Writes docs/cover.png. Pinned so the PNG's bytes are reproducible.
+pillow==11.3.0

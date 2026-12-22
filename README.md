@@ -1,5 +1,7 @@
 # cmaphub
 
+[![Sequential colormaps side by side, sorted by hue, dark at the bottom and light at the top](docs/cover.png)](https://tsipkens.github.io/cmaphub/)
+
 One place to get colormaps from matplotlib, seaborn, cmocean, cmasher, cmcrameri
 and colorcet in Python, plus a web app to browse them.
 

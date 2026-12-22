@@ -1,9 +1,10 @@
 # Copyright (C) 2026 Timothy A. Sipkens
 # SPDX-License-Identifier: MIT
-"""Regenerate the web app's data and the licence notices.
+"""Regenerate the web app's data, the licence notices and the README cover.
 
 Writes docs/data.js (from cmaphub.py and credits.py), THIRD_PARTY_NOTICES.md and
-docs/licences.txt (from credits.py, LICENSE and LICENSES/).
+docs/licences.txt (from credits.py, LICENSE and LICENSES/), and docs/cover.png
+(the web app's banner of sequential colormaps).
 
 CI runs this on every push to main (.github/workflows/build.yml). To run it
 locally, install the pinned packages first, or colormaps will be missing or differ:
@@ -70,7 +71,52 @@ def main():
     texts = [notices] + [f"{'=' * 78}\n{'MIT (this project)' if f.name == 'LICENSE' else f.name}\n{'=' * 78}\n\n{f.read_text(encoding='utf-8').strip()}\n"
                          for f in files]
     (HERE / "docs" / "licences.txt").write_text("\n\n".join(texts), encoding="utf-8")
-    print(f"{len(maps)} colormaps ({sum(1 + len(m['alias']) for m in maps)} names)")
+
+    # The README cover: the web app's banner as it first loads.
+    shown = [m for m in maps if m["kind"] == "sequential" and m["pkg"] not in COVER_SKIP]
+    tables = [np.frombuffer(base64.b64decode(m["rgb"]), "uint8").reshape(-1, 3) for m in shown]
+    tables.sort(key=sort_hue)  # stable, like the web app's sort
+    write_cover(tables, HERE / "docs" / "cover.png")
+    print(f"{len(maps)} colormaps ({sum(1 + len(m['alias']) for m in maps)} names), "
+          f"{len(tables)} on the cover")
+
+
+# Packages the web app's filters start with off (defaults() in docs/app.js).
+COVER_SKIP = {"matplotlib", "colorcet"}
+HUE_START = -25  # as in docs/color.js
+
+
+def sort_hue(rgb):
+    """sortHue() of docs/color.js for a sequential map: hue of the summed OKLab colours."""
+    v = rgb / 255
+    lin = np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
+    lms = np.cbrt(lin @ np.array([[0.4122214708, 0.5363325363, 0.0514459929],
+                                  [0.2119034982, 0.6806995451, 0.1073969566],
+                                  [0.0883024619, 0.2817188376, 0.6299787005]]).T)
+    a = lms @ [1.9779984951, -2.4285922050, 0.4505937099]
+    b = lms @ [0.0259040371, 0.7827717662, -0.8086757660]
+    if np.hypot(a, b).mean() < 0.005:
+        return 999  # greys last
+    return (np.degrees(np.arctan2(b.sum(), a.sum())) - HUE_START + 720) % 360
+
+
+def write_cover(tables, path, width=2000, height=280, radius=24):
+    """drawWall() of docs/app.js as a PNG: one stripe per map, dark at the bottom."""
+    from PIL import Image  # installed with matplotlib
+
+    img = np.zeros((height, width, 4), "uint8")
+    y = (np.arange(height)[::-1] + 0.5) / height  # 0 at the bottom
+    k = len(tables)
+    for i, rgb in enumerate(tables):
+        x0, x1 = round(i * width / k), round((i + 1) * width / k)
+        col = ch._sample(rgb / 255, y) * 255
+        img[:, x0:x1, :3] = np.round(col)[:, None, :]
+    # Rounded, anti-aliased corners, transparent outside.
+    px, py = np.meshgrid(np.arange(width) + 0.5, np.arange(height) + 0.5)
+    dx = np.maximum(np.maximum(radius - px, px - (width - radius)), 0)
+    dy = np.maximum(np.maximum(radius - py, py - (height - radius)), 0)
+    img[..., 3] = np.round(255 * np.clip(radius - np.hypot(dx, dy) + 0.5, 0, 1))
+    Image.fromarray(img, "RGBA").save(path, optimize=True)
 
 
 if __name__ == "__main__":

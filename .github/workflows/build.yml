@@ -1,5 +1,5 @@
 # Tests, rebuilds the generated files (docs/data.js, docs/licences.txt,
-# THIRD_PARTY_NOTICES.md) and deploys the web app.
+# docs/cover.png, THIRD_PARTY_NOTICES.md) and deploys the web app.
 #   Pull requests: fail if the generated files are out of date.
 #   Pushes to main: commit any regenerated files, then deploy docs/ to Pages.
 name: Build
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GENERATED: docs/data.js docs/licences.txt THIRD_PARTY_NOTICES.md
+  GENERATED: docs/data.js docs/licences.txt docs/cover.png THIRD_PARTY_NOTICES.md
 
 jobs:
   build:
