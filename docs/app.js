@@ -171,9 +171,9 @@ function args() {
 // Wavelength (nm) at position f, 0 to 1, of an untrimmed visible spectrum map.
 const nm = (m, f) => Math.round(m.nm[0] + f * (m.nm[1] - m.nm[0]));
 function code(m, name) {
-  if (!m.nm) return `cmap = cm.get("${name}"${args()})\ncm.set_color_order(${st.n}, "${name}"${args()})`;
+  if (!m.nm) return `cmap = ch.get("${name}"${args()})\nch.set_color_order(${st.n}, "${name}"${args()})`;
   const which = name === 'visible' ? '' : `, "${name}"`;
-  return `cmap = cm.spectrum(${nm(m, st.lo)}, ${nm(m, st.hi)}${which})\ncm.set_color_order(${st.n}, cmap)`;
+  return `cmap = ch.spectrum(${nm(m, st.lo)}, ${nm(m, st.hi)}${which})\nch.set_color_order(${st.n}, cmap)`;
 }
 function inspect() {
   const m = st.sel, seq = m.kind === 'sequential', qual = m.kind === 'qualitative';
@@ -217,7 +217,7 @@ function inspect() {
     b.onclick = () => copy(x, null, x);
     return b;
   }));
-  $('code').textContent = `import colormaps as cm\n\n${code(m, name)}`;
+  $('code').textContent = `import cmaphub as ch\n\n${code(m, name)}`;
   $('alias').textContent = m.alias.length ? 'Also called ' + m.alias.join(', ') : '';
   $('alias').hidden = !m.alias.length;
   $('credit').replaceChildren(...credit(m.src));

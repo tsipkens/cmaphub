@@ -15,9 +15,9 @@
 <body>
 
 <header class="top"><div class="wrap head">
-  <a class="brand" href="#top" aria-label="colormaps, back to top">
+  <a class="brand" href="#top" aria-label="cmaphub, back to top">
     <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor"><rect x="2" y="3" width="4" height="22" rx="2"/><rect x="8.5" y="3" width="4" height="22" rx="2" opacity=".75"/><rect x="15" y="3" width="4" height="22" rx="2" opacity=".5"/><rect x="21.5" y="3" width="4" height="22" rx="2" opacity=".28"/></g></svg>
-    <span>colormaps</span>
+    <span>cmaphub</span>
   </a>
   <nav class="nav" aria-label="Sections">
     <a href="#sequential">Sequential</a><a href="#diverging">Diverging</a><a href="#cyclic">Cyclic</a><a href="#qualitative">Qualitative</a><a href="#other">Other</a><a href="#python">Python</a><a href="#credits">Credits</a>
@@ -85,17 +85,17 @@
     <h2>Use it in Python</h2>
     <p>The grid is drawn from the same module you import, so the colours and the trimming match. Every sequential colormap runs dark to light, and <b>_r</b> reverses it. Some therefore run opposite to their own package.</p>
     <div class="py">
-      <div class="panel"><h3>Get the module</h3><p class="hint">Save it as colormaps.py next to your script.</p><div><button class="btn" id="copySrc" type="button">Copy colormaps.py</button></div><h3>Get the colormap packages</h3><pre tabindex="0">pip install matplotlib seaborn cmocean \
-    cmasher cmcrameri colorcet rich</pre><p class="hint">Only matplotlib is required.</p></div>
-      <div class="panel"><h3>Colour a set of lines</h3><pre tabindex="0">import colormaps as cm
+      <div class="panel"><h3>Install it</h3><pre tabindex="0">pip install "cmaphub[all] @ git+https://github.com/tsipkens/cmaphub"</pre><p class="hint">[all] adds seaborn, cmocean, cmasher, cmcrameri, colorcet and rich. Only matplotlib is required.</p><h3>Or copy the file</h3><p class="hint">cmaphub is one file. Save it as cmaphub.py next to your script, and install the colormap packages you want.</p><div><button class="btn" id="copySrc" type="button">Copy cmaphub.py</button></div><pre tabindex="0">pip install matplotlib seaborn cmocean \
+    cmasher cmcrameri colorcet rich</pre></div>
+      <div class="panel"><h3>Colour a set of lines</h3><pre tabindex="0">import cmaphub as ch
 import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots()
-cm.set_color_order(8, "cmo.thermal", hi=0.9, ax=ax)
+ch.set_color_order(8, "cmo.thermal", hi=0.9, ax=ax)
 for i in range(8):
-    ax.plot(x, y[i])</pre><h3>List what is there</h3><pre tabindex="0">cm.available("sequential", "cmocean")
-cm.show(["viridis", "cmr.ember"])</pre><h3>See one in the terminal, with rich</h3><pre tabindex="0">from rich import print
-print(cm.get("cmo.thermal"))</pre></div>
+    ax.plot(x, y[i])</pre><h3>List what is there</h3><pre tabindex="0">ch.available("sequential", "cmocean")
+ch.show(["viridis", "cmr.ember"])</pre><h3>See one in the terminal, with rich</h3><pre tabindex="0">from rich import print
+print(ch.get("cmo.thermal"))</pre></div>
     </div>
   </section>
 

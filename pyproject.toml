@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "colormaps-hub"
-version = "0.1.0"
+name = "cmaphub"
+dynamic = ["version"]
 description = "One place to get colormaps from matplotlib, seaborn, cmocean, cmasher, cmcrameri and colorcet"
 readme = "README.md"
 authors = [{ name = "Timothy A. Sipkens" }]
@@ -12,9 +12,22 @@ license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSES/*.txt"]
 requires-python = ">=3.9"
 dependencies = ["numpy", "matplotlib>=3.5"]
+keywords = ["colormap", "colourmap", "matplotlib", "cmocean", "cmasher", "colorcet", "scientific visualization"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Framework :: Matplotlib",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
 
 [project.optional-dependencies]
 all = ["seaborn", "cmocean", "cmasher", "cmcrameri", "colorcet", "rich"]
+test = ["pytest"]
+
+[project.urls]
+Source = "https://github.com/tsipkens/cmaphub"
 
 [tool.setuptools]
-py-modules = ["colormaps"]
+py-modules = ["cmaphub"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cmaphub.__version__" }

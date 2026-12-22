@@ -168,6 +168,11 @@ pre { padding: 12px; overflow-x: auto; background: var(--surface); border: var(-
 .code pre { padding-right: 48px; }
 .code .copy { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-color: transparent; background: transparent; color: var(--muted); }
 .code .copy:hover { background: var(--hover); color: var(--ink); }
+/* Show the copy button on hover or keyboard focus, where the device can hover. */
+@media (hover: hover) {
+  .code .copy { opacity: 0; transition: opacity .15s, background-color .15s, color .15s; }
+  .code:hover .copy, .code:focus-within .copy { opacity: 1; }
+}
 .foot { margin-top: 56px; border-top: var(--stroke) solid var(--line); color: var(--muted); font-size: 14px; font-weight: 300; }
 .foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: flex-end; padding-top: 18px; padding-bottom: 28px; }
 .foot a { color: var(--ink); font-weight: 500; }

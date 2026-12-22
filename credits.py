@@ -80,7 +80,7 @@ _MATPLOTLIB = {
     "cmcrameri": "berlin managua vanimo",
 }
 _BY_NAME = {name: key for key, names in _MATPLOTLIB.items() for name in names.split()}
-# The extra colormaps defined in colormaps.py
+# The extra colormaps defined in cmaphub.py
 _EXTRA = {"visible": "visible", "spectral_x": "svisible spectral_d spectral_d2 spectral_d3"}
 _BY_EXTRA = {name: key for key, names in _EXTRA.items() for name in names.split()}
 
@@ -115,7 +115,7 @@ repository, when you use a colormap.
 
 ## Colormaps
 
-`colormaps.py` loads colormaps from the packages you install. The only colour data
+`cmaphub.py` loads colormaps from the packages you install. The only colour data
 it contains is for the extra colormaps: a visible spectrum sampled from a chart by
 Light Science Technologies, and variants of ColorBrewer's Spectral.
 `docs/data.js`, behind the web app, contains copies of all the colours.

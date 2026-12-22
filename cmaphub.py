@@ -1,23 +1,23 @@
 # Copyright (C) 2026 Timothy A. Sipkens
 # SPDX-License-Identifier: MIT
-"""One place to get colormaps from matplotlib, seaborn, cmocean, cmasher,
-cmcrameri and colorcet.
+"""cmaphub: one place to get colormaps from matplotlib, seaborn, cmocean,
+cmasher, cmcrameri and colorcet.
 
-    import colormaps as cm
+    import cmaphub as ch
 
-    cm.get("cmo.thermal")                  # a matplotlib Colormap, dark -> light
-    cm.get("Blues", lo=0.2)                # drop the darkest 20 %
-    cm.get("Blues_r", lo=0.2)              # same colours, light -> dark
-    cm.set_color_order(8, "mako", hi=0.9)  # the next 8 lines span the colormap
-    cm.available("sequential", "cmocean")  # list names
-    cm.show(["viridis", "cmr.ember"])      # preview as a figure
-    cm.spectrum(450, 650)                  # visible spectrum, 450-650 nm
+    ch.get("cmo.thermal")                  # a matplotlib Colormap, dark -> light
+    ch.get("Blues", lo=0.2)                # drop the darkest 20 %
+    ch.get("Blues_r", lo=0.2)              # same colours, light -> dark
+    ch.set_color_order(8, "mako", hi=0.9)  # the next 8 lines span the colormap
+    ch.available("sequential", "cmocean")  # list names
+    ch.show(["viridis", "cmr.ember"])      # preview as a figure
+    ch.spectrum(450, 650)                  # visible spectrum, 450-650 nm
 
 In Jupyter, ending a cell with a colormap shows it. With the rich package,
 terminals can too:
 
     from rich import print, pretty
-    print(cm.get("cmo.thermal"))           # print one colormap
+    print(ch.get("cmo.thermal"))           # print one colormap
     pretty.install()                       # or show them at the >>> prompt
 
 Direction: every sequential colormap runs dark -> light, whatever its package
@@ -26,6 +26,12 @@ does natively. Add "_r" for light -> dark. So "Blues" here is matplotlib's
 
 Only matplotlib (>= 3.5) is required; other packages are used if installed:
     pip install cmocean cmasher seaborn cmcrameri colorcet rich
+Each is imported the first time one of its colormaps is asked for, which also
+registers its colormaps with matplotlib. Importing cmaphub registers its own
+extra colormaps (below) with matplotlib too, so cmap="visible" works anywhere.
+
+This is a single file: install it with pip, or copy cmaphub.py into a project.
+https://github.com/tsipkens/cmaphub
 
 A few extra colormaps, package "this-repo", are defined at the end of this file:
     visible        the visible spectrum, 400-780 nm, from
@@ -46,10 +52,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import Colormap, LinearSegmentedColormap, ListedColormap
 
+__version__ = "0.1.0"
 __all__ = ["get", "colors", "set_color_order", "kind", "available", "show", "spectrum"]
 
 # Importing each package registers its colormaps with matplotlib under this
-# prefix. Names without a prefix are looked up in this order.
+# prefix. Names without a prefix are looked up in matplotlib, then the prefixed
+# packages in this order, then seaborn.
 _PREFIXES = {
     "matplotlib": "",
     "seaborn": "",
@@ -76,14 +84,8 @@ _KINDS = {
     "cmo.curl": "diverging",
 }
 _SEABORN = {"rocket", "mako", "icefire", "vlag", "flare", "crest"}
-
-for _package in _PREFIXES:
-    try:
-        # cmcrameri registers its colormaps in its cm submodule
-        importlib.import_module(
-            "cmcrameri.cm" if _package == "cmcrameri" else _package)
-    except ImportError:
-        pass
+# Whether each package is installed, filled in by _load().
+_LOADED = {"matplotlib": True, "this-repo": True}
 
 
 class _RichColormap(ListedColormap):
@@ -141,8 +143,7 @@ def get(cmap, lo=0.0, hi=1.0):
 
     name = base.name + ("_r" if reverse else "")
     out = _RichColormap(rgba[::-1] if reverse else rgba, name=name)
-    out.set_bad(base(np.ma.masked))
-    return out
+    return out.with_extremes(bad=base(np.ma.masked))
 
 
 def colors(n, cmap="viridis", lo=0.0, hi=1.0):
@@ -198,6 +199,8 @@ def available(which=None, package=None):
         if package not in _ALIASES:
             raise ValueError(f"package must be one of {[*_PREFIXES, 'this-repo']}")
         package = _ALIASES[package]
+    for p in [package] if package else _PREFIXES:
+        _load(p)
     names = [n for n in mpl.colormaps
              if not n.endswith(("_r", "_i"))
              and (package is None or _package_of(n) == package)]
@@ -248,21 +251,39 @@ def _lookup(cmap):
 
     name = cmap.removesuffix("_r")
     reverse = name != cmap
-    candidates = [name] + [p + name for p in _PREFIXES.values()]
+    # (package, registered name) pairs to try, loading each package only if needed.
     head, dot, tail = name.partition(".")
-    if dot and head in _ALIASES:
-        candidates.append(_PREFIXES[_ALIASES[head]] + tail)
-    for c in candidates:
-        if c in mpl.colormaps:
+    if dot and head in _ALIASES:                   # "sns.rocket", "cmocean.thermal"
+        package = _ALIASES[head]
+        candidates = [(package, _PREFIXES.get(package, "") + tail)]
+    elif _package_of(name) != "matplotlib":        # "cmo.thermal", "rocket", "visible"
+        candidates = [(_package_of(name), name)]
+    else:                                          # "viridis", or "thermal" for cmo.thermal
+        candidates = [("matplotlib", name)]
+        candidates += [(p, prefix + name) for p, prefix in _PREFIXES.items() if prefix]
+        candidates += [("seaborn", name)]
+    for package, c in candidates:
+        if c in mpl.colormaps or (_load(package) and c in mpl.colormaps):
             return mpl.colormaps[c], reverse
 
-    for package, prefix in _PREFIXES.items():
-        wanted = (prefix and name.startswith(prefix)) or _ALIASES.get(head) == package
-        if wanted and not available(package=package):
-            raise ValueError(f"{cmap!r} needs {package}: pip install {package}")
+    package = candidates[0][0]
+    if len(candidates) == 1 and not _load(package):
+        raise ValueError(f"{cmap!r} needs {package}: pip install {package}")
     close = difflib.get_close_matches(name, available(), n=3)
     hint = f" Did you mean {', '.join(close)}?" if close else ""
     raise ValueError(f"Unknown colormap {cmap!r}.{hint}")
+
+
+def _load(package):
+    """Import a package, which registers its colormaps. Returns whether it's installed."""
+    if package not in _LOADED:
+        try:
+            # cmcrameri registers its colormaps in its cm submodule
+            importlib.import_module("cmcrameri.cm" if package == "cmcrameri" else package)
+            _LOADED[package] = True
+        except ImportError:
+            _LOADED[package] = False
+    return _LOADED[package]
 
 
 def _package_of(name):

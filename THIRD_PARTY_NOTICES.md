@@ -12,7 +12,7 @@ repository, when you use a colormap.
 
 ## Colormaps
 
-`colormaps.py` loads colormaps from the packages you install. The only colour data
+`cmaphub.py` loads colormaps from the packages you install. The only colour data
 it contains is for the extra colormaps: a visible spectrum sampled from a chart by
 Light Science Technologies, and variants of ColorBrewer's Spectral.
 `docs/data.js`, behind the web app, contains copies of all the colours.
