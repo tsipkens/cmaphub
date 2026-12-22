@@ -50,8 +50,8 @@ cm.get("spectral_d3_r")
 
 ## Install
 
-Only `numpy` and `matplotlib` are required. `[all]` adds `seaborn`, `cmocean`, `cmasher`,
-`cmcrameri`, `colorcet` and `rich`, for their colormaps. Leave it off and list the
+Only numpy and matplotlib are required. `[all]` adds seaborn, cmocean, cmasher,
+cmcrameri, colorcet and rich, for their colormaps. Leave it off and list the
 packages you want instead.
 
 **From GitHub**
