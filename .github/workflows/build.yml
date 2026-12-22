@@ -1,0 +1,80 @@
+# Tests, rebuilds the generated files (docs/data.js, docs/licences.txt,
+# THIRD_PARTY_NOTICES.md) and deploys the web app.
+#   Pull requests: fail if the generated files are out of date.
+#   Pushes to main: commit any regenerated files, then deploy docs/ to Pages.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GENERATED: docs/data.js docs/licences.txt THIRD_PARTY_NOTICES.md
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install
+        run: pip install -c build-constraints.txt -e ".[all,test]"
+
+      - name: Test
+        run: pytest
+
+      - name: Rebuild generated files
+        run: python build_app.py
+
+      - name: Check generated files are up to date
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --exit-code --stat -- $GENERATED; then
+            echo "::error::Generated files are out of date. Run 'python build_app.py' and commit the result."
+            exit 1
+          fi
+
+      - name: Commit regenerated files
+        if: github.event_name != 'pull_request'
+        run: |
+          git add -- $GENERATED
+          if git diff --cached --quiet; then
+            echo "Generated files already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild generated files"
+          git push
+
+      - name: Upload web app
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

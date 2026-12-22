@@ -5,8 +5,10 @@
 Writes docs/data.js (from cmaphub.py and credits.py), THIRD_PARTY_NOTICES.md and
 docs/licences.txt (from credits.py, LICENSE and LICENSES/).
 
-Run this after updating any colormap package:  python build_app.py
-Install every optional package first, or its colormaps will be missing.
+CI runs this on every push to main (.github/workflows/build.yml). To run it
+locally, install the pinned packages first, or colormaps will be missing or differ:
+    pip install -c build-constraints.txt -e ".[all]"
+    python build_app.py
 """
 import base64
 import importlib.metadata as metadata

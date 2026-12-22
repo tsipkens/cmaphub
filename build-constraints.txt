@@ -1,0 +1,9 @@
+# Versions used to build the web app (docs/data.js). CI installs these so a
+# rebuild is reproducible. To update the gallery to newer packages, change the
+# versions here and push: CI rebuilds and commits the result.
+matplotlib==3.11.2
+seaborn==0.13.2
+cmocean==4.0.3
+cmasher==1.9.4
+cmcrameri==2.0.2
+colorcet==3.2.1
